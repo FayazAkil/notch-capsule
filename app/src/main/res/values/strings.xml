@@ -1,0 +1,7 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="app_name">Notch Capsule</string>
+    <string name="listener_label">Notch Capsule alerts and music</string>
+    <string name="accessibility_label">Notch Capsule overlay</string>
+    <string name="accessibility_description">Shows the Notch Capsule pill above the status bar for new notifications and now playing music, and detects a swipe up just under the pill to close it. This service does not read screen content or collect data.</string>
+</resources>

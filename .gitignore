@@ -1,0 +1,20 @@
+# Build output and local signing files
+.build/
+.build-key/
+.build-log.txt
+dist/
+*.keystore
+local.properties
+
+# Local build artifacts (the site copy lives in netlify-site/NotchCapsule.apk)
+/NotchCapsule.apk
+/NotchCapsule-Netlify.zip
+
+# Local mirror files (the public site is netlify-site/)
+/download-site/
+/deploy.json
+
+# Editors and operating systems
+*.iml
+.idea/
+.DS_Store
