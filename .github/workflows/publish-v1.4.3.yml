@@ -1,0 +1,50 @@
+name: Publish Notch Capsule v1.4.3
+
+on:
+  push:
+    branches: [main]
+    paths:
+      - '.github/workflows/publish-v1.4.3.yml'
+
+permissions:
+  contents: write
+
+jobs:
+  publish:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Check out repository
+        uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+
+      - name: Sync v1.4.3 files
+        run: |
+          set -euo pipefail
+          curl -fsSL -A "Mozilla/5.0" "https://envs.sh/HYBgknzE.gz" -o /tmp/notch-v143.tar.gz
+          echo "51c472995a9e1df458cc96e0ba013d4a21a4fe611a8885d84a265ebcb40346eb  /tmp/notch-v143.tar.gz" | sha256sum -c -
+          find . -mindepth 1 -maxdepth 1 ! -name .git ! -name .github -exec rm -rf {} +
+          tar -xzf /tmp/notch-v143.tar.gz -C .
+          grep -n 'VERSION_NAME="1.4.3"' build-apk.sh
+          echo "5d8d38f643b66014918845e677b0153106e80564160576bfc2bc8d321ea46eb9  netlify-site/NotchCapsule.apk" | sha256sum -c -
+
+      - name: Commit v1.4.3 files
+        run: |
+          set -euo pipefail
+          git config user.name "Fayaz Akil"
+          git config user.email "157826353+FayazAkil@users.noreply.github.com"
+          git add -A
+          if git diff --cached --quiet; then
+            echo "No file changes to commit"
+          else
+            git commit -m "Release Notch Capsule v1.4.3: Dynamic Island card and live-activity pills"
+            git push origin HEAD:main
+          fi
+
+      - name: Attach APK to release
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          set -euo pipefail
+          echo "5d8d38f643b66014918845e677b0153106e80564160576bfc2bc8d321ea46eb9  netlify-site/NotchCapsule.apk" | sha256sum -c -
+          gh release upload v1.4.3 netlify-site/NotchCapsule.apk --clobber --repo "$GITHUB_REPOSITORY"
