@@ -133,6 +133,7 @@ final class CapsuleView extends View implements Choreographer.FrameCallback {
     private final int[] paletteCur = ArtworkPalette.DEFAULT.clone();
     private final int[] paletteTarget = ArtworkPalette.DEFAULT.clone();
     private Bitmap notifIconRounded;
+    private Bitmap notifBadgeRounded;
     private Bitmap musicArtRounded;
     private Bitmap lastMusicArtSource;
 
@@ -201,8 +202,9 @@ final class CapsuleView extends View implements Choreographer.FrameCallback {
         glyphStrokePaint.setStrokeCap(Paint.Cap.ROUND);
         glyphStrokePaint.setStrokeJoin(Paint.Join.ROUND);
 
-        appPaint.setTextSize(scaledDensity * 8.2f);
+        appPaint.setTextSize(scaledDensity * 10.4f);
         appPaint.setTypeface(Typeface.create("sans-serif-medium", Typeface.NORMAL));
+        appPaint.setTextAlign(Paint.Align.RIGHT);
         titlePaint.setTextSize(scaledDensity * 15.2f);
         titlePaint.setTypeface(Typeface.create("sans-serif-medium", Typeface.NORMAL));
         bodyTextPaint.setTextSize(scaledDensity * 12.8f);
@@ -263,10 +265,10 @@ final class CapsuleView extends View implements Choreographer.FrameCallback {
         musicH = dp(42f);
         callW = Math.min(Math.max(compactW, dp(186f)), maxW);
         callH = dp(40f);
-        noticeW = Math.min(Math.max(compactW, dp(216f)), maxW);
-        noticeH = dp(48f);
-        notifW = Math.min(Math.max(compactW, dp(284f)), maxW);
-        notifH = dp(58f);
+        noticeW = Math.min(Math.max(compactW, dp(228f)), maxW);
+        noticeH = dp(56f);
+        notifW = Math.min(Math.max(compactW, dp(296f)), maxW);
+        notifH = dp(60f);
 
         cancelGeo();
         if (!visible || collapsingToCompact || targetMode == MODE_HIDDEN) {
@@ -596,8 +598,10 @@ final class CapsuleView extends View implements Choreographer.FrameCallback {
 
     private void prepareNotification(CapsuleNotification notification, boolean snapPalette) {
         card = notification;
-        int iconSize = Math.max(1, Math.round(dp(38f)));
-        notifIconRounded = buildRounded(notification.icon, iconSize, dp(11f));
+        int iconSize = Math.max(1, Math.round(dp(40f)));
+        notifIconRounded = buildRounded(notification.icon, iconSize, iconSize / 2f);
+        notifBadgeRounded = notification.badge == null ? null
+                : buildRounded(notification.badge, Math.max(1, Math.round(dp(16f))), dp(8f));
         setPaletteTarget(notification.palette, snapPalette);
     }
 
@@ -988,7 +992,7 @@ final class CapsuleView extends View implements Choreographer.FrameCallback {
         float glowAlpha = 0.06f
                 + musicWeight * (0.13f + 0.28f * average * (0.65f + 0.35f * pulse))
                 + callWeight * (0.20f + 0.07f * pulse)
-                + noticeWeight * 0.09f
+                + noticeWeight * 0.14f
                 + notif.value * 0.04f;
         glowAlpha = clamp(glowAlpha * islandAlpha, 0f, 0.9f);
         glowPaint.setColor(glowColor);
@@ -1035,7 +1039,7 @@ final class CapsuleView extends View implements Choreographer.FrameCallback {
         float borderAlpha = 0.07f
                 + musicWeight * (0.46f + 0.10f * pulse)
                 + callWeight * 0.26f
-                + noticeWeight * 0.10f
+                + noticeWeight * 0.14f
                 + notif.value * 0.05f;
         borderPaint.setAlpha((int) (255f * clamp(borderAlpha * islandAlpha, 0f, 1f)));
         canvas.drawRoundRect(left, top, right, bottom, radius, radius, borderPaint);
@@ -1076,23 +1080,43 @@ final class CapsuleView extends View implements Choreographer.FrameCallback {
             return;
         }
         float centerY = top + h / 2f;
-        float iconSize = dp(38f);
+        float iconSize = dp(40f);
         float iconLeft = left + dp(12f);
         scratchRect.set(iconLeft, centerY - iconSize / 2f,
                 iconLeft + iconSize, centerY + iconSize / 2f);
         drawTile(canvas, scratchRect, notifIconRounded, paletteCur, alpha, false);
 
-        float textX = left + dp(61f);
+        // Small app badge on the avatar, like an iOS notification island.
+        if (notifBadgeRounded != null) {
+            float badgeSize = dp(16f);
+            float badgeRight = iconLeft + iconSize + dp(2f);
+            float badgeBottom = centerY + iconSize / 2f + dp(2f);
+            float badgeLeft = badgeRight - badgeSize;
+            float badgeTop = badgeBottom - badgeSize;
+            bodyPaint.setAlpha(255);
+            canvas.drawCircle(badgeLeft + badgeSize / 2f, badgeTop + badgeSize / 2f,
+                    dp(10f), bodyPaint);
+            scratchRect.set(badgeLeft, badgeTop, badgeRight, badgeBottom);
+            drawTile(canvas, scratchRect, notifBadgeRounded, paletteCur, alpha, false);
+        }
+
+        float textX = left + dp(62f);
         float available = left + w - dp(14f) - textX;
         if (available < dp(20f)) {
             return;
         }
 
         boolean hasBody = card.text != null && !card.text.isEmpty();
+        float titleCenterY = centerY - (hasBody ? dp(10.4f) : 0f);
+        float titleAvailable = Math.max(dp(20f), available - dp(26f));
         titlePaint.setColor(0xFFF7F8FC);
         titlePaint.setAlpha((int) (255f * alpha));
-        CharSequence titleText = TextUtils.ellipsize(card.title, titlePaint, available, TextUtils.TruncateAt.END);
-        drawCentered(canvas, titleText, textX, centerY - (hasBody ? dp(10.2f) : 0f), titlePaint);
+        CharSequence titleText = TextUtils.ellipsize(card.title, titlePaint, titleAvailable, TextUtils.TruncateAt.END);
+        drawCentered(canvas, titleText, textX, titleCenterY, titlePaint);
+
+        appPaint.setColor(0xFF9AA0B4);
+        appPaint.setAlpha((int) (255f * alpha));
+        drawCentered(canvas, "now", left + w - dp(14f), titleCenterY, appPaint);
 
         if (hasBody) {
             bodyTextPaint.setColor(0xFFC9CFDC);
@@ -1221,22 +1245,105 @@ final class CapsuleView extends View implements Choreographer.FrameCallback {
 
     private void drawNotice(Canvas canvas, float left, float top, float w, float h, float alpha) {
         float centerY = top + h / 2f;
-        float iconCx = left + dp(27f);
-        if (noticeKind == NOTICE_CHARGING) {
-            drawChargingBattery(canvas, iconCx, centerY, dp(24f), alpha);
-        } else {
-            drawEarbuds(canvas, iconCx, centerY, dp(22f), alpha);
-        }
-
-        float textX = left + dp(50f);
+        float iconCx = left + dp(29f);
+        float ringRadius = dp(15f);
+        float textX = left + dp(53f);
         float available = left + w - dp(14f) - textX;
         if (available < dp(20f)) {
             return;
         }
-        noticePaint.setColor(0xFFF2F6FF);
+
+        float titleY = centerY - dp(10.5f);
+        float valueY = centerY + dp(10.5f);
+        String smallLabel;
+        String bigLabel;
+
+        if (noticeKind == NOTICE_CHARGING) {
+            float level = noticeLevel >= 0 ? clamp(noticeLevel / 100f, 0f, 1f) : 0.62f;
+            glyphStrokePaint.setStrokeWidth(dp(2.6f));
+            glyphStrokePaint.setStrokeCap(Paint.Cap.ROUND);
+            glyphStrokePaint.setColor(0x33FFFFFF);
+            glyphStrokePaint.setAlpha((int) (255f * alpha * 0.20f));
+            canvas.drawCircle(iconCx, centerY, ringRadius, glyphStrokePaint);
+
+            glyphStrokePaint.setColor(CHARGE_GREEN);
+            glyphStrokePaint.setAlpha((int) (255f * alpha));
+            scratchRect.set(iconCx - ringRadius, centerY - ringRadius,
+                    iconCx + ringRadius, centerY + ringRadius);
+            canvas.drawArc(scratchRect, -90f, Math.max(8f, 360f * level), false, glyphStrokePaint);
+
+            drawBolt(canvas, iconCx, centerY, dp(11f), 0xFFEAFFF1, alpha);
+
+            String label = noticeLabel == null ? "" : noticeLabel.trim();
+            int split = label.lastIndexOf(' ');
+            if (split > 0) {
+                smallLabel = label.substring(0, split);
+                bigLabel = label.substring(split + 1);
+            } else {
+                smallLabel = "";
+                bigLabel = label.isEmpty() ? "Charging" : label;
+            }
+        } else {
+            iconCirclePaint.setColor(EARBUDS_BLUE);
+            iconCirclePaint.setAlpha((int) (255f * alpha * 0.18f));
+            canvas.drawCircle(iconCx, centerY, ringRadius, iconCirclePaint);
+            glyphStrokePaint.setColor(0x40FFFFFF);
+            glyphStrokePaint.setAlpha((int) (255f * alpha * 0.18f));
+            glyphStrokePaint.setStrokeWidth(dp(1.2f));
+            glyphStrokePaint.setStrokeCap(Paint.Cap.ROUND);
+            canvas.drawCircle(iconCx, centerY, ringRadius, glyphStrokePaint);
+            drawEarbuds(canvas, iconCx, centerY, dp(19f), alpha);
+
+            String label = noticeLabel == null ? "" : noticeLabel.trim();
+            int split = label.indexOf(' ');
+            smallLabel = split > 0 ? label.substring(0, split) : "Audio";
+            bigLabel = split > 0 ? label.substring(split + 1) : (label.isEmpty() ? "Connected" : label);
+            if (!bigLabel.isEmpty()) {
+                bigLabel = Character.toUpperCase(bigLabel.charAt(0)) + bigLabel.substring(1);
+            }
+        }
+
+        if (smallLabel.isEmpty()) {
+            noticePaint.setTextSize(scaledDensity * 16.0f);
+            noticePaint.setColor(0xFFF4F7FF);
+            noticePaint.setAlpha((int) (255f * alpha));
+            CharSequence fitted = TextUtils.ellipsize(bigLabel, noticePaint, available, TextUtils.TruncateAt.END);
+            drawCentered(canvas, fitted, textX, centerY, noticePaint);
+            noticePaint.setTextSize(scaledDensity * 14.6f);
+            return;
+        }
+
+        appPaint.setTextSize(scaledDensity * 11.4f);
+        appPaint.setTextAlign(Paint.Align.LEFT);
+        appPaint.setColor(0xFFA8B0C4);
+        appPaint.setAlpha((int) (255f * alpha));
+        CharSequence small = TextUtils.ellipsize(smallLabel, appPaint, available, TextUtils.TruncateAt.END);
+        drawCentered(canvas, small, textX, titleY, appPaint);
+
+        noticePaint.setTextSize(scaledDensity * 16.4f);
+        noticePaint.setColor(0xFFF6F9FF);
         noticePaint.setAlpha((int) (255f * alpha));
-        CharSequence fitted = TextUtils.ellipsize(noticeLabel, noticePaint, available, TextUtils.TruncateAt.END);
-        drawCentered(canvas, fitted, textX, centerY, noticePaint);
+        CharSequence big = TextUtils.ellipsize(bigLabel, noticePaint, available, TextUtils.TruncateAt.END);
+        drawCentered(canvas, big, textX, valueY, noticePaint);
+
+        appPaint.setTextAlign(Paint.Align.RIGHT);
+        appPaint.setTextSize(scaledDensity * 10.4f);
+        noticePaint.setTextSize(scaledDensity * 14.6f);
+    }
+
+    private void drawBolt(Canvas canvas, float cx, float cy, float size, int color, float alpha) {
+        glyphPath.reset();
+        float s = size / 2f;
+        glyphPath.moveTo(cx + s * 0.24f, cy - s * 0.95f);
+        glyphPath.lineTo(cx - s * 0.62f, cy + s * 0.12f);
+        glyphPath.lineTo(cx - s * 0.08f, cy + s * 0.12f);
+        glyphPath.lineTo(cx - s * 0.26f, cy + s * 0.95f);
+        glyphPath.lineTo(cx + s * 0.64f, cy - s * 0.16f);
+        glyphPath.lineTo(cx + s * 0.10f, cy - s * 0.16f);
+        glyphPath.close();
+        glyphFillPaint.setColor(color);
+        glyphFillPaint.setAlpha((int) (255f * alpha));
+        canvas.drawPath(glyphPath, glyphFillPaint);
     }
 
     private void drawChargingBattery(Canvas canvas, float cx, float cy, float size, float alpha) {
@@ -1306,7 +1413,7 @@ final class CapsuleView extends View implements Choreographer.FrameCallback {
             canvas.drawBitmap(rounded, null, rect, bitmapPaint);
             return;
         }
-        float radius = rect.width() * 0.3f;
+        float radius = musicTile ? rect.width() * 0.3f : rect.width() / 2f;
         placeholderPaint.setShader(new LinearGradient(rect.left, rect.top, rect.right, rect.bottom,
                 palette[0], palette[2], Shader.TileMode.CLAMP));
         placeholderPaint.setAlpha((int) (255f * alpha));

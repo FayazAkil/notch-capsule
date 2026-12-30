@@ -13,13 +13,19 @@ final class CapsuleNotification {
     final String title;
     final String text;
     final Bitmap icon;
+    final Bitmap badge;
     final int[] palette;
 
     CapsuleNotification(String appName, String title, String text, Bitmap icon, int[] palette) {
+        this(appName, title, text, icon, null, palette);
+    }
+
+    CapsuleNotification(String appName, String title, String text, Bitmap icon, Bitmap badge, int[] palette) {
         this.appName = appName == null ? "" : appName;
         this.title = title == null ? "" : title;
         this.text = text == null ? "" : text;
         this.icon = icon;
+        this.badge = badge;
         this.palette = palette == null || palette.length < 3 ? ArtworkPalette.DEFAULT.clone() : palette;
     }
 
@@ -77,8 +83,17 @@ final class CapsuleNotification {
         }
 
         Bitmap icon = IconLoader.loadNotificationIcon(context, sbn, iconSizePx);
+        Bitmap badge = null;
+        try {
+            Notification live = sbn.getNotification();
+            if (live != null && live.getLargeIcon() != null) {
+                badge = IconLoader.loadAppIcon(context, sbn.getPackageName(), iconSizePx);
+            }
+        } catch (Exception ignored) {
+            // No app badge; the avatar still carries the notification.
+        }
         int[] palette = icon == null ? ArtworkPalette.DEFAULT.clone() : ArtworkPalette.fromArtwork(icon);
-        return new CapsuleNotification(appName, title, text, icon, palette);
+        return new CapsuleNotification(appName, title, text, icon, badge, palette);
     }
 
     static String signature(StatusBarNotification sbn) {
