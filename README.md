@@ -186,7 +186,6 @@ The site in `netlify-site/` is made for **[notchcapsule.netlify.app](https://not
 - `netlify.toml` sets `publish = "netlify-site"`.
 - `netlify-site/_headers` adds a Content Security Policy, security headers, the APK content type, and cache rules.
 - The page links to the GitHub repository in the header, install card, FAQ, download section, and footer.
-- To deploy manually, drag the `netlify-site` folder into [Netlify Drop](https://app.netlify.com/drop).
 - When you release a new APK, replace `netlify-site/NotchCapsule.apk` and update the version, size, hash, and `?v=` download links in `netlify-site/index.html`.
 
 Local preview:
