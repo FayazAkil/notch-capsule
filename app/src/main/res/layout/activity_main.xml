@@ -54,7 +54,7 @@
                     android:layout_height="wrap_content"
                     android:layout_marginTop="2dp"
                     android:fontFamily="sans-serif"
-                    android:text="Alerts and neon music, right at your notch."
+                    android:text="A tiny Dynamic Island for alerts, calls and music."
                     android:textColor="@color/text_secondary"
                     android:textSize="13sp" />
             </LinearLayout>
@@ -388,12 +388,69 @@
                 android:textSize="14sp" />
         </LinearLayout>
 
+        <LinearLayout
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="10dp"
+            android:orientation="horizontal">
+
+            <TextView
+                android:id="@+id/btnTestCall"
+                android:layout_width="0dp"
+                android:layout_height="44dp"
+                android:layout_weight="1"
+                android:background="@drawable/bg_btn_secondary"
+                android:clickable="true"
+                android:focusable="true"
+                android:fontFamily="sans-serif-medium"
+                android:gravity="center"
+                android:text="Test call"
+                android:textColor="@color/accent"
+                android:textSize="12.5sp" />
+
+            <Space
+                android:layout_width="8dp"
+                android:layout_height="1dp" />
+
+            <TextView
+                android:id="@+id/btnTestEarbuds"
+                android:layout_width="0dp"
+                android:layout_height="44dp"
+                android:layout_weight="1"
+                android:background="@drawable/bg_btn_secondary"
+                android:clickable="true"
+                android:focusable="true"
+                android:fontFamily="sans-serif-medium"
+                android:gravity="center"
+                android:text="Test earbuds"
+                android:textColor="@color/accent"
+                android:textSize="12.5sp" />
+
+            <Space
+                android:layout_width="8dp"
+                android:layout_height="1dp" />
+
+            <TextView
+                android:id="@+id/btnTestCharge"
+                android:layout_width="0dp"
+                android:layout_height="44dp"
+                android:layout_weight="1"
+                android:background="@drawable/bg_btn_secondary"
+                android:clickable="true"
+                android:focusable="true"
+                android:fontFamily="sans-serif-medium"
+                android:gravity="center"
+                android:text="Test charging"
+                android:textColor="@color/accent"
+                android:textSize="12.5sp" />
+        </LinearLayout>
+
         <TextView
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
             android:layout_marginTop="14dp"
             android:lineSpacingExtra="3dp"
-            android:text="Alerts appear while the phone is unlocked, then close by themselves. Music stays on screen while it plays; paused music closes after about three seconds. Swipe up just under the notch to close the capsule right away. Dismissed music returns on the next track, or after you pause and play again.\n\nIf a row shows Fix, open it and turn the switch off and on. This reconnects the capsule after the system stops it.\n\nIf the accessibility switch is greyed out, open App info → ⋮ → Allow restricted settings, then try again.\n\nNo internet permission. Nothing leaves your phone."
+            android:text="Alerts, calls, earbuds and charging appear in a small Dynamic Island pill around the notch. A call pill counts the minutes while you talk. Music stays on screen while it plays; paused music closes after about three seconds. Swipe up just under the pill to close it right away. Dismissed music returns on the next track, or after you pause and play again.\n\nThe call pill reads the phone audio state. Earbud and charging pills appear for a few seconds when they connect.\n\nIf a row shows Fix, open it and turn the switch off and on. This reconnects the pill after the system stops it.\n\nIf the accessibility switch is greyed out, open App info → ⋮ → Allow restricted settings, then try again.\n\nNo internet permission. Nothing leaves your phone."
             android:textColor="@color/text_muted"
             android:textSize="11.5sp" />
     </LinearLayout>

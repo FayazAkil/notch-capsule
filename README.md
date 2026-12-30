@@ -2,15 +2,16 @@
   <img src="netlify-site/assets/favicon.svg" alt="Notch Capsule logo" width="88" height="88">
   <h1>Notch Capsule</h1>
   <p><strong>Your notch finally has a job.</strong><br>
-  New alerts unfold from the camera cutout and close by themselves. Music turns the pill into a neon visualizer that borrows its colors from album art. Swipe up just under the notch to close it right away.</p>
+  A tiny Dynamic Island-style pill for alerts, live call minutes, earbud and charging notices, and a neon music visualizer that borrows its colors from album art. Swipe up just under the pill to close it right away.</p>
   <p>
     <a href="https://notchcapsule.netlify.app/"><img src="https://img.shields.io/badge/Website-notchcapsule.netlify.app-7c5cff?style=for-the-badge&amp;logo=netlify&amp;logoColor=white" alt="Website: notchcapsule.netlify.app"></a>
-    <a href="https://notchcapsule.netlify.app/NotchCapsule.apk"><img src="https://img.shields.io/badge/Download-APK%20%C2%B7%2066%20KB-ff3dbe?style=for-the-badge&amp;logo=android&amp;logoColor=white" alt="Download the 66 KB APK"></a>
+    <a href="https://github.com/FayazAkil/notch-capsule/releases/tag/v1.4.1"><img src="https://img.shields.io/badge/Download-APK%20%C2%B7%2074%20KB-ff3dbe?style=for-the-badge&amp;logo=android&amp;logoColor=white" alt="Download the 74 KB APK"></a>
+    <a href="https://github.com/FayazAkil/notch-capsule"><img src="https://img.shields.io/badge/GitHub-Source-0b0e1e?style=for-the-badge&amp;logo=github&amp;logoColor=white" alt="Source code on GitHub"></a>
   </p>
   <p>
     <img src="https://img.shields.io/badge/Android-8.0%2B-3ddc84?logo=android&amp;logoColor=white" alt="Android 8.0 and newer">
-    <img src="https://img.shields.io/badge/version-1.3.1-35f2ff" alt="Version 1.3.1">
-    <img src="https://img.shields.io/badge/APK-66%20KB-ff3dbe" alt="APK size: 66 KB">
+    <img src="https://img.shields.io/badge/version-1.4.1-35f2ff" alt="Version 1.4.1">
+    <img src="https://img.shields.io/badge/APK-74%20KB-ff3dbe" alt="APK size: 74 KB">
     <img src="https://img.shields.io/badge/internet%20permission-none-0b0e1e" alt="No internet permission">
     <img src="https://img.shields.io/badge/license-MIT-b8ff3d" alt="MIT license">
   </p>
@@ -19,11 +20,11 @@
 ---
 
 <p align="center">
-  <img src="netlify-site/assets/shots/music-demo.webp" width="240" alt="Notch Capsule music visualizer above the setup screen">
+  <img src="netlify-site/assets/shots/music.webp" width="220" alt="Compact music pill with album art and ten neon bars">
   &nbsp;
-  <img src="netlify-site/assets/shots/alert-over-music.webp" width="240" alt="A notification alert expanded from the notch">
+  <img src="netlify-site/assets/shots/alert.webp" width="220" alt="Compact Dynamic Island alert pill">
   &nbsp;
-  <img src="netlify-site/assets/shots/music-notification-art.webp" width="240" alt="Music capsule colors taken from album art">
+  <img src="netlify-site/assets/shots/call.webp" width="220" alt="Call pill with live timer and waveform">
 </p>
 
 ## Live
@@ -31,66 +32,76 @@
 | | |
 |---|---|
 | **Website** | [notchcapsule.netlify.app](https://notchcapsule.netlify.app/) |
-| **Direct APK** | [NotchCapsule.apk](https://notchcapsule.netlify.app/NotchCapsule.apk) |
-| **Version** | 1.3.1 (code 5) |
-| **APK size** | 67,174 bytes (66 KB) |
-| **SHA-256** | `473fb0c7b157a1d16a076d3c8564d6249c0fa4c08718ee6310fa6f68e3af9463` |
+| **GitHub** | [FayazAkil/notch-capsule](https://github.com/FayazAkil/notch-capsule) |
+| **Release** | [v1.4.1](https://github.com/FayazAkil/notch-capsule/releases/tag/v1.4.1) |
+| **Direct APK** | [NotchCapsule.apk](https://github.com/FayazAkil/notch-capsule/releases/download/v1.4.1/NotchCapsule.apk) |
+| **Version** | 1.4.1 (code 7) |
+| **APK size** | 75,436 bytes (74 KB) |
+| **SHA-256** | `52bd59dbcb4d7c096e74c2178da4b69eba5d629077fef8f75b358942b834c577` |
 | **Package** | `com.notchcapsule.app` |
 
-Notch Capsule is a tiny, root-free Android app for the Samsung Galaxy A17 and other Android 8.0+ phones. It uses Android's own APIs only: no Gradle build, no AndroidX, no third-party libraries, no image assets, and no internet permission.
+Notch Capsule is a tiny, root-free Android app for the Samsung Galaxy A17 and other Android 8.0+ phones. It uses Android's own APIs only: no Gradle build, no AndroidX, no third-party libraries, no image assets, and no internet permission. Version 1.4.1 adds no new permissions.
 
 ## Features
 
-### Notification capsules
-A new alert expands from the notch as a rounded card with the app icon, app name, title, and text. It stays for about four seconds, then tucks itself back in. Up to six alerts wait in line, one after another.
+### Compact Dynamic Island pill
+- A small black pill sits at the notch. The empty pill is 126×37 dp; active states are 180–190 dp wide and 40–42 dp high.
+- **Calls** override everything. An incoming call shows a green phone icon, “Incoming call”, and a moving waveform. Once you answer, a live timer counts the minutes and the waveform keeps moving.
+- **Earbuds and headphones** raise a short “Earbuds connected” or “Headphones connected” notice for about five seconds when an audio headset connects.
+- **Charging** shows a green battery, a bolt and “Charging N%” for about five seconds when you plug in, and hides when you unplug.
+- **Alerts** arrive in the same compact pill: app icon, title and one short line. Each stays for about four seconds; up to six wait in line.
+- **Music** keeps the album art and ten neon bars, with colors and glow taken from the cover.
+- Priority is call, alert, notice, then music. Music returns by itself when a call, alert or notice finishes.
+- The call, earbud and charging states use the phone's audio mode, audio device callback and battery broadcast. They need no phone, Bluetooth or battery permission.
 
 ### Swipe up to close
-Need the notch back now? Swipe up on the small invisible strip just under the capsule.
+Need the notch back now? Swipe up on the small invisible strip just under the pill.
 
-- The capsule slides up and closes in about 130 ms.
-- Queued alerts and their timers are cleared.
+- The pill slides up and closes in about 130 ms.
+- Queued alerts are cleared. Swiping during a call hides it until that call ends or a new call starts. A notice is dismissed for its current display.
 - Dismissed music stays hidden for that track or play session. It returns on the next song, after pause and play, or with **Test music**.
-- New alerts still appear.
-- The strip exists only while the capsule is visible. Taps outside it pass through to the app underneath.
+- The strip exists only while the pill is visible. Taps outside it pass through to the app underneath.
 - The strip stays until your finger lifts, so the rest of the swipe cannot scroll the app below.
 
 ### Neon music visualizer
-While a media session is playing, the pill stays open around the notch, even when the music app is in the background.
+While a media session is playing, the compact pill stays open around the notch, even when the music app is in the background.
 
 - Album art sits on the left; ten neon bars dance on the right.
 - Colors and glow come from the current album art.
 - With the optional audio permission, bar heights follow the real system output mix. Without it, or when no usable signal is available, a beat-driven fallback keeps the show alive.
 - No album art? A neon gradient tile and a default palette step in.
-- When music pauses, the bars settle and the capsule closes slowly after about three seconds. Play again and it returns.
+- When music pauses, the bars settle and the pill closes slowly after about three seconds. Play again and it returns.
 
 ### Background service and watchdog
-A small foreground service keeps the capsule alive while music plays in the background. A check every 2.5 seconds re-shows the capsule if Android drops a callback or the screen was locked.
+A small foreground service keeps the capsule alive while music plays in the background. A check every 2.5 seconds re-shows the capsule if Android drops a callback or the screen was locked. After unlock, the active call, notice or music state is restored.
 
 ### Quiet where it matters
 - Hides on the lock screen.
 - Skips alerts when Do Not Disturb is on.
-- Ignores ongoing and media-control notifications.
+- Ignores ongoing, media-control and group-summary notifications.
 - Does not replay old notifications when it connects.
 - Does not read screen content through Accessibility.
 
 ### Honest setup screen
 If Android stops the capsule service while the settings switch still looks on, the app says so and shows a **Fix** button. Tap it, flip the Accessibility switch off and on, and the capsule reconnects. No mystery errors.
 
+The **Try it** row has five previews: **Test alert**, **Test music**, **Test call**, **Test earbuds** and **Test charging**.
+
 ## Screenshots
 
-| Setup | Alerts | Queue |
+| Setup | Compact alert | Live call |
 | :---: | :---: | :---: |
-| <img src="netlify-site/assets/shots/setup.webp" width="210" alt="Setup screen with all four rows on"> | <img src="netlify-site/assets/shots/alert-over-music.webp" width="210" alt="Alert capsule with a message from Maya"> | <img src="netlify-site/assets/shots/alert-queue.webp" width="210" alt="Second alert waiting in line"> |
-| **Four switches. Zero root.** | **Maya texted. The notch made it an event.** | **Sam can wait his turn.** |
+| <img src="netlify-site/assets/shots/setup.webp" width="210" alt="Setup screen with all four rows on and five test buttons"> | <img src="netlify-site/assets/shots/alert.webp" width="210" alt="Compact Dynamic Island alert pill"> | <img src="netlify-site/assets/shots/call.webp" width="210" alt="Call pill with live timer and waveform"> |
+| **Four switches. Zero root.** | **All alerts. One slim pill.** | **It counts the minutes for you.** |
 
-| Test music | Album-art colors | Real audio bars |
+| Music | Earbuds | Charging |
 | :---: | :---: | :---: |
-| <img src="netlify-site/assets/shots/music-demo.webp" width="210" alt="Demo music visualizer on the setup screen"> | <img src="netlify-site/assets/shots/music-notification-art.webp" width="210" alt="Capsule colored pink and orange from album art"> | <img src="netlify-site/assets/shots/music-real.webp" width="210" alt="Capsule with green and yellow bars from real audio"> |
-| **Test music, full volume.** | **Cover art picks the colors.** | **Real bars from real audio.** |
+| <img src="netlify-site/assets/shots/music.webp" width="210" alt="Compact music pill with album art and ten neon bars"> | <img src="netlify-site/assets/shots/earbuds.webp" width="210" alt="Earbuds connected notice in the pill"> | <img src="netlify-site/assets/shots/charging.webp" width="210" alt="Charging notice with green battery and bolt"> |
+| **Neon bars that move.** | **Earbuds in. Pill says hello.** | **Plugged in. Lit up.** |
 
 ## Install
 
-1. Open [notchcapsule.netlify.app](https://notchcapsule.netlify.app/) on your phone and tap **Download APK**, or use the [direct APK link](https://notchcapsule.netlify.app/NotchCapsule.apk).
+1. Open [the v1.4.1 release](https://github.com/FayazAkil/notch-capsule/releases/tag/v1.4.1) and download **NotchCapsule.apk**, or use the [direct APK link](https://github.com/FayazAkil/notch-capsule/releases/download/v1.4.1/NotchCapsule.apk).
 2. Open the downloaded `NotchCapsule.apk`. If Android asks, allow **Install unknown apps** for your browser or Files app.
 3. Open **Notch Capsule** and turn on the setup rows in order:
 
@@ -98,15 +109,15 @@ If Android stops the capsule service while the settings switch still looks on, t
    |---|---|---|
    | **Notifications** | Allow *Notch Capsule alerts and music* | Required. Reads new alerts and the now-playing track. |
    | **Above the status bar** | Settings → Accessibility → Installed apps → **Notch Capsule overlay** → On | Recommended. Draws above the status bar and over the notch. |
-   | **Draw over other apps** | App info → Draw over other apps | Optional fallback. The capsule then sits under the status bar. |
+   | **Draw over other apps** | App info → Draw over other apps | Optional fallback. The pill then sits under the status bar. |
    | **Reactive audio bars** | Allow the permission Android labels *Microphone* | Optional. Reads the system audio-output meter only. Nothing is recorded. |
 
    If the Accessibility switch is greyed out: App info → three dots (⋮) → **Allow restricted settings**, then try again.
 
-4. Tap **Test alert** and **Test music** to check the capsule.
+4. Tap **Test alert**, **Test music**, **Test call**, **Test earbuds** and **Test charging** to check every mode.
 5. On Samsung phones, open Recents → Notch Capsule icon → **Keep open**, and set Battery to **Unrestricted** if One UI still closes background apps.
 
-> **Why does it need Accessibility?** The service has one job: draw the capsule above the status bar. It is configured only for window state changes and does not read screen content. The *Draw over other apps* fallback still works if you prefer not to use Accessibility.
+> **Why does it need Accessibility?** The service has one job: draw the pill above the status bar. It is configured only for window state changes and does not read screen content. The *Draw over other apps* fallback still works if you prefer not to use Accessibility.
 
 ## How it works
 
@@ -114,15 +125,16 @@ If Android stops the capsule service while the settings switch still looks on, t
 |---|---|
 | `CapsuleNotificationListener` | Listens for new notifications and connects `MusicMonitor` to active media sessions. |
 | `MusicMonitor` | Polls active media sessions every 2.5 s, reads metadata, and loads album art off the UI thread. |
+| `StatusMonitor` | Polls the phone audio mode for calls, listens for audio-device connections, and reads the sticky battery broadcast. Uses only permission-free signals. |
 | `CapsuleAccessibilityService` | Hosts the overlay above the status bar and the camera cutout. |
 | `CapsuleForegroundService` | Keeps the app process alive with a low-priority notification while music plays. |
-| `CapsuleController` | Owns state: alert queue, music, screen on/off, swipe dismissal, music suppression, and host fallback. |
-| `CapsuleView` | Draws the pill, alert cards, album art, neon bars, and animations on one custom `View`. |
-| `CapsuleSwipeView` | Invisible touch strip that catches swipe-up gestures only while the capsule is visible. |
+| `CapsuleController` | Owns state: alerts, calls, notices, music priority, timers, swipe dismissal, charging state, previews, and host fallback. |
+| `CapsuleView` | Draws the compact pill, call timer and waveform, notices, compact alert pill, album art, neon bars, and animations on one custom `View`. |
+| `CapsuleSwipeView` | Invisible touch strip that catches swipe-up gestures only while the pill is visible. |
 | `AudioSpectrumSource` | Optional system output-level meter using `Visualizer(0)`, with a fallback animator. |
-| `ArtworkPalette` | Builds the capsule palette from album art colors. |
+| `ArtworkPalette` | Builds the music palette from album art colors. |
 
-The app has no `INTERNET` permission. Notification text and album art are used only to draw the capsule and are never stored or uploaded.
+The app has no `INTERNET` permission. Notification text and album art are used only to draw the pill and are never stored or uploaded. Call, earbud and charging states are read from local system signals and are not stored.
 
 ## Project structure
 
@@ -130,10 +142,10 @@ The app has no `INTERNET` permission. Notification text and album art are used o
 app/
   src/main/
     AndroidManifest.xml
-    java/com/notchcapsule/app/   Native Java app (14 small classes)
+    java/com/notchcapsule/app/   Native Java app (15 small classes)
     res/                         Layout, strings, colors, vector drawables
 build-apk.sh                     Direct SDK build: aapt2 → javac → d8 → zipalign → apksigner
-netlify-site/                    Static landing page deployed at notchcapsule.netlify.app
+netlify-site/                    Static landing page for notchcapsule.netlify.app
   index.html
   assets/styles.css
   assets/app.js
@@ -141,7 +153,7 @@ netlify-site/                    Static landing page deployed at notchcapsule.ne
   NotchCapsule.apk               APK served by the download button
   _headers                       CSP, security and download headers
 netlify.toml                     Netlify publish folder: netlify-site
-screenshots/                     Raw phone screenshots
+screenshots/                     Raw phone screenshots for v1.4.1
 README.md
 LICENSE
 ```
@@ -160,18 +172,19 @@ export JAVA_HOME=/path/to/jdk-17
 ./build-apk.sh
 ```
 
-The script calls `aapt2`, `javac`, `d8`, `zipalign`, and `apksigner` directly. It needs no Gradle download. The APK is written to `dist/NotchCapsule-v1.3.1.apk`.
+The script calls `aapt2`, `javac`, `d8`, `zipalign`, and `apksigner` directly. It needs no Gradle download. The APK is written to `dist/NotchCapsule-v1.4.1.apk`.
 
 The build is debug-signed for sideloading. The signing key is generated once at `.build-key/debug.keystore` and is not tracked in Git. Keep the same key to install updates over older versions.
 
 ## Landing page
 
-The site in `netlify-site/` is live at **[notchcapsule.netlify.app](https://notchcapsule.netlify.app/)**.
+The site in `netlify-site/` is made for **[notchcapsule.netlify.app](https://notchcapsule.netlify.app/)**.
 
 - Plain HTML, CSS, and JavaScript. No build step.
 - `netlify.toml` sets `publish = "netlify-site"`.
 - `netlify-site/_headers` adds a Content Security Policy, security headers, the APK content type, and cache rules.
-- To deploy manually, drag the `netlify-site` folder into [Netlify Drop](https://app.netlify.com/drop).
+- The page links to the GitHub repository in the header, install card, FAQ, download section, and footer.
+- To deploy manually, drag the `netlify-site` folder into [Netlify Drop](https://app.netlify.com/drop), or upload `NotchCapsule-Netlify.zip`.
 - When you release a new APK, replace `netlify-site/NotchCapsule.apk` and update the version, size, hash, and `?v=` download links in `netlify-site/index.html`.
 
 Local preview:
@@ -183,8 +196,9 @@ python3 -m http.server 3001 --directory netlify-site
 ## Known limits
 
 - Android does not let a normal app read another player's private audio session. The bars use the global output mix (`session 0`) with the optional `RECORD_AUDIO` permission, so they mix all sound playing on the phone. Some phone makers block output-mix capture or return silence; the fallback bars then animate instead.
+- Call, earbud and charging indicators were checked on an Android 11 emulator. Real SIM calls, real earbuds and the Samsung Galaxy A17 were not tested.
 - Without Accessibility, the overlay sits under the status bar. That is an Android rule, not an app setting.
-- The capsule is display-only. Tapping it does nothing. While it is visible, a small invisible strip under it catches an upward swipe; other touches pass through, and the strip is removed when the capsule closes.
+- The pill is display-only. Tapping it does nothing. While it is visible, a small invisible strip under it catches an upward swipe; other touches pass through, and the strip is removed when the pill closes.
 - The app hides on the lock screen by design.
 - Built for the Samsung Galaxy A17 and One UI 8.5, but works on other Android 8.0+ phones. Settings labels can differ a little by model and software version.
 

@@ -14,6 +14,7 @@ import android.os.Build;
 import android.os.Handler;
 import android.os.Looper;
 import android.os.PowerManager;
+import android.os.SystemClock;
 import android.provider.Settings;
 import android.service.notification.StatusBarNotification;
 import android.view.DisplayCutout;
@@ -36,6 +37,8 @@ final class CapsuleController {
     private static final int HOST_OVERLAY = 2;
 
     private static final long NOTIFICATION_HOLD_MS = 4200L;
+    private static final long NOTICE_HOLD_MS = 4800L;
+    private static final long DEMO_CALL_MS = 30000L;
     private static final long PAUSED_HIDE_MS = 3200L;
     private static final long MUSIC_GAP_HIDE_MS = 6000L;
     private static final long DEMO_DURATION_MS = 12000L;
@@ -66,6 +69,21 @@ final class CapsuleController {
     private boolean collapsing;
     private boolean musicActiveOnView;
 
+    private StatusMonitor statusMonitor;
+    private int realCallState = StatusMonitor.CALL_IDLE;
+    private long realCallStartMs = 0L;
+    private boolean callDismissed;
+    private long demoCallStartMs = 0L;
+    private boolean noticeShowing;
+    private int pendingNoticeKind = 0;
+    private String pendingNoticeLabel = "";
+    private int pendingNoticeLevel = -1;
+    private boolean chargingKnown;
+    private boolean chargingPlugged;
+    private boolean chargingFull;
+    private int chargingPercent = -1;
+    private boolean chargeNoticeSeen;
+
     private MusicState realMusic;
     private MusicState demoMusic;
     private MusicMonitor musicMonitor;
@@ -94,6 +112,38 @@ final class CapsuleController {
         @Override
         public void run() {
             stopDemoMusic();
+        }
+    };
+
+    private final Runnable noticeTimeout = new Runnable() {
+        @Override
+        public void run() {
+            if (!noticeShowing) {
+                return;
+            }
+            noticeShowing = false;
+            pendingNoticeKind = 0;
+            pendingNoticeLabel = "";
+            pendingNoticeLevel = -1;
+            if (viewAttached && canDisplayNow() && !notificationActive && !collapsing) {
+                pump();
+            }
+            updateSpectrumState();
+        }
+    };
+
+    private final Runnable demoCallTimeout = new Runnable() {
+        @Override
+        public void run() {
+            if (demoCallStartMs == 0L) {
+                return;
+            }
+            demoCallStartMs = 0L;
+            callDismissed = false;
+            if (viewAttached && canDisplayNow() && !notificationActive && !collapsing && !noticeShowing) {
+                pump();
+            }
+            updateSpectrumState();
         }
     };
 
@@ -173,6 +223,24 @@ final class CapsuleController {
         } else {
             app.registerReceiver(screenReceiver, filter);
         }
+
+        statusMonitor = new StatusMonitor(app, new StatusMonitor.Listener() {
+            @Override
+            public void onCallState(int state, long startedAtElapsedMs) {
+                onCallChanged(state, startedAtElapsedMs);
+            }
+
+            @Override
+            public void onEarbudsConnected(String label) {
+                onEarbudsConnectedNotice(label);
+            }
+
+            @Override
+            public void onCharging(boolean plugged, boolean full, int percent) {
+                onBatteryState(plugged, full, percent);
+            }
+        });
+        statusMonitor.start();
     }
 
     // ---------------------------------------------------------------------------------------------
@@ -225,6 +293,9 @@ final class CapsuleController {
         main.removeCallbacks(pauseHide);
         main.removeCallbacks(musicLostHide);
         main.removeCallbacks(demoEnd);
+        main.removeCallbacks(demoCallTimeout);
+        clearNoticeState();
+        demoCallStartMs = 0L;
         queue.clear();
         notificationActive = false;
         collapsing = false;
@@ -237,6 +308,10 @@ final class CapsuleController {
             resetDisplayState();
         }
         ensureHost();
+        if (viewAttached && canDisplayNow() && effectiveCallState() != StatusMonitor.CALL_IDLE
+                && !notificationActive && !collapsing && !noticeShowing) {
+            showCallOnView(effectiveCallState(), effectiveCallStartMs());
+        }
     }
 
     void onConfigurationChanged() {
@@ -267,15 +342,21 @@ final class CapsuleController {
             musicMonitor.refresh();
         }
         ensureHost();
-        if (viewAttached && canDisplayNow() && !notificationActive && !collapsing) {
-            MusicState effective = effectiveMusic();
-            if (effective != null && effective.playing) {
-                main.removeCallbacks(pauseHide);
-                main.removeCallbacks(musicLostHide);
-                showMusicOnView(effective);
-            } else if (musicActiveOnView && effective == null) {
-                musicActiveOnView = false;
-                view.hideCompact();
+        if (viewAttached && canDisplayNow() && !notificationActive && !collapsing && !noticeShowing) {
+            if (effectiveCallState() != StatusMonitor.CALL_IDLE) {
+                showCallOnView(effectiveCallState(), effectiveCallStartMs());
+            } else if (pendingNoticeKind != 0) {
+                showNoticeOnView();
+            } else {
+                MusicState effective = effectiveMusic();
+                if (effective != null && effective.playing) {
+                    main.removeCallbacks(pauseHide);
+                    main.removeCallbacks(musicLostHide);
+                    showMusicOnView(effective);
+                } else if (musicActiveOnView && effective == null) {
+                    musicActiveOnView = false;
+                    view.hideCompact();
+                }
             }
         }
         updateSpectrumState();
@@ -370,7 +451,8 @@ final class CapsuleController {
         if (realMusic != null && realMusic.playing) {
             main.removeCallbacks(pauseHide);
             main.removeCallbacks(musicLostHide);
-            if (!notificationActive && !collapsing) {
+            if (!notificationActive && !collapsing && !noticeShowing
+                    && effectiveCallState() == StatusMonitor.CALL_IDLE) {
                 showMusicOnView(realMusic);
             }
             updateSpectrumState();
@@ -384,10 +466,51 @@ final class CapsuleController {
         demoMusic = new MusicState("demo|neon-nights", "Neon Nights", "Notch Capsule",
                 art, palette, true, true);
         main.postDelayed(demoEnd, DEMO_DURATION_MS);
-        if (!notificationActive && !collapsing) {
+        if (!notificationActive && !collapsing && !noticeShowing
+                && effectiveCallState() == StatusMonitor.CALL_IDLE) {
             showMusicOnView(demoMusic);
         }
         updateSpectrumState();
+        return true;
+    }
+
+    boolean previewCall() {
+        if (!canDisplayNow()) {
+            return false;
+        }
+        if (realCallState == StatusMonitor.CALL_IDLE) {
+            demoCallStartMs = SystemClock.elapsedRealtime();
+            callDismissed = false;
+            main.removeCallbacks(demoCallTimeout);
+            main.postDelayed(demoCallTimeout, DEMO_CALL_MS);
+        } else {
+            callDismissed = false;
+        }
+        clearNoticeState();
+        main.removeCallbacks(notificationTimeout);
+        notificationActive = false;
+        activeNotification = null;
+        collapsing = false;
+        showCallOnView(effectiveCallState(), effectiveCallStartMs());
+        updateSpectrumState();
+        return true;
+    }
+
+    boolean previewEarbuds() {
+        if (!canDisplayNow()) {
+            return false;
+        }
+        queueNotice(CapsuleView.NOTICE_EARBUDS, "Earbuds connected", -1);
+        return true;
+    }
+
+    boolean previewCharging() {
+        if (!canDisplayNow()) {
+            return false;
+        }
+        int percent = chargingPercent >= 0 ? chargingPercent : 78;
+        boolean full = chargingKnown && chargingFull && chargingPercent >= 0;
+        queueNotice(CapsuleView.NOTICE_CHARGING, chargeLabel(full, percent), percent);
         return true;
     }
 
@@ -400,15 +523,198 @@ final class CapsuleController {
     }
 
     // ---------------------------------------------------------------------------------------------
+    // Live status: calls, earbuds and charging
+    // ---------------------------------------------------------------------------------------------
+
+    private int effectiveCallState() {
+        if (callDismissed) {
+            return StatusMonitor.CALL_IDLE;
+        }
+        if (realCallState != StatusMonitor.CALL_IDLE) {
+            return realCallState;
+        }
+        if (demoCallStartMs > 0L) {
+            return StatusMonitor.CALL_ACTIVE;
+        }
+        return StatusMonitor.CALL_IDLE;
+    }
+
+    private long effectiveCallStartMs() {
+        if (realCallState != StatusMonitor.CALL_IDLE) {
+            return realCallStartMs;
+        }
+        return demoCallStartMs;
+    }
+
+    private void onCallChanged(int state, long startMs) {
+        boolean wasIdle = realCallState == StatusMonitor.CALL_IDLE;
+        realCallState = state;
+        realCallStartMs = startMs;
+        if (state == StatusMonitor.CALL_IDLE) {
+            callDismissed = false;
+            if (viewAttached && canDisplayNow() && !notificationActive && !collapsing && !noticeShowing) {
+                pump();
+            }
+            updateSpectrumState();
+            return;
+        }
+        if (wasIdle) {
+            callDismissed = false;
+        }
+        // A real call replaces the demo call.
+        if (demoCallStartMs > 0L) {
+            main.removeCallbacks(demoCallTimeout);
+            demoCallStartMs = 0L;
+        }
+        if (callDismissed) {
+            updateSpectrumState();
+            return;
+        }
+        if (!viewAttached || !canDisplayNow()) {
+            updateSpectrumState();
+            return;
+        }
+        main.removeCallbacks(notificationTimeout);
+        main.removeCallbacks(pauseHide);
+        main.removeCallbacks(musicLostHide);
+        clearNoticeState();
+        notificationActive = false;
+        activeNotification = null;
+        collapsing = false;
+        showCallOnView(effectiveCallState(), effectiveCallStartMs());
+        updateSpectrumState();
+    }
+
+    private void onEarbudsConnectedNotice(String label) {
+        if (!viewAttached || !canDisplayNow()) {
+            return;
+        }
+        queueNotice(CapsuleView.NOTICE_EARBUDS,
+                label == null || label.isEmpty() ? "Earbuds connected" : label, -1);
+    }
+
+    private void onBatteryState(boolean plugged, boolean full, int percent) {
+        boolean wasPlugged = chargingKnown && chargingPlugged;
+        chargingKnown = true;
+        chargingPlugged = plugged;
+        chargingFull = full;
+        chargingPercent = percent;
+        if (plugged) {
+            if (!wasPlugged) {
+                if (viewAttached && canDisplayNow()
+                        && effectiveCallState() == StatusMonitor.CALL_IDLE) {
+                    chargeNoticeSeen = true;
+                    queueNotice(CapsuleView.NOTICE_CHARGING, chargeLabel(full, percent), percent);
+                }
+            } else if (pendingNoticeKind == CapsuleView.NOTICE_CHARGING) {
+                pendingNoticeLabel = chargeLabel(full, percent);
+                pendingNoticeLevel = percent;
+                if (noticeShowing && viewAttached) {
+                    view.showNotice(pendingNoticeKind, pendingNoticeLabel, pendingNoticeLevel);
+                }
+            }
+        } else {
+            chargeNoticeSeen = false;
+            if (pendingNoticeKind == CapsuleView.NOTICE_CHARGING) {
+                boolean wasShowing = noticeShowing;
+                clearNoticeState();
+                if (wasShowing && viewAttached && canDisplayNow()
+                        && !notificationActive && !collapsing) {
+                    pump();
+                }
+            }
+        }
+    }
+
+    private String chargeLabel(boolean full, int percent) {
+        if (percent >= 0) {
+            return (full ? "Charged " : "Charging ") + percent + "%";
+        }
+        return full ? "Charged" : "Charging";
+    }
+
+    /** Shows the charging pill once when the island first becomes visible while plugged in. */
+    private void maybeAnnounceCharging() {
+        if (!viewAttached || !canDisplayNow() || !chargingKnown || !chargingPlugged
+                || chargeNoticeSeen || effectiveCallState() != StatusMonitor.CALL_IDLE) {
+            return;
+        }
+        chargeNoticeSeen = true;
+        queueNotice(CapsuleView.NOTICE_CHARGING,
+                chargeLabel(chargingFull, chargingPercent), chargingPercent);
+    }
+
+    private void queueNotice(int kind, String label, int level) {
+        if (!viewAttached || !canDisplayNow()) {
+            return;
+        }
+        if (effectiveCallState() != StatusMonitor.CALL_IDLE) {
+            return;
+        }
+        pendingNoticeKind = kind;
+        pendingNoticeLabel = label == null ? "" : label;
+        pendingNoticeLevel = level;
+        if (noticeShowing) {
+            main.removeCallbacks(noticeTimeout);
+            view.showNotice(pendingNoticeKind, pendingNoticeLabel, pendingNoticeLevel);
+            main.postDelayed(noticeTimeout, NOTICE_HOLD_MS);
+            return;
+        }
+        if (!notificationActive && !collapsing) {
+            pump();
+        }
+    }
+
+    private void showNoticeOnView() {
+        if (!viewAttached || pendingNoticeKind == 0) {
+            return;
+        }
+        if (effectiveCallState() != StatusMonitor.CALL_IDLE) {
+            return;
+        }
+        main.removeCallbacks(noticeTimeout);
+        noticeShowing = true;
+        view.showNotice(pendingNoticeKind, pendingNoticeLabel, pendingNoticeLevel);
+        main.postDelayed(noticeTimeout, NOTICE_HOLD_MS);
+        updateSpectrumState();
+    }
+
+    private void clearNoticeState() {
+        main.removeCallbacks(noticeTimeout);
+        noticeShowing = false;
+        pendingNoticeKind = 0;
+        pendingNoticeLabel = "";
+        pendingNoticeLevel = -1;
+    }
+
+    private void showCallOnView(int state, long startMs) {
+        if (viewAttached && view != null) {
+            view.showCall(state, startMs);
+        }
+    }
+
+    // ---------------------------------------------------------------------------------------------
     // Display state machine
     // ---------------------------------------------------------------------------------------------
 
     private void pump() {
-        if (!viewAttached || !canDisplayNow() || notificationActive || collapsing) {
+        if (!viewAttached || !canDisplayNow() || notificationActive || collapsing || noticeShowing) {
+            return;
+        }
+        int call = effectiveCallState();
+        if (call != StatusMonitor.CALL_IDLE) {
+            main.removeCallbacks(pauseHide);
+            main.removeCallbacks(musicLostHide);
+            showCallOnView(call, effectiveCallStartMs());
+            updateSpectrumState();
             return;
         }
         if (!queue.isEmpty()) {
             startNotification(queue.pollFirst());
+            return;
+        }
+        if (pendingNoticeKind != 0) {
+            showNoticeOnView();
             return;
         }
         MusicState effective = effectiveMusic();
@@ -464,7 +770,8 @@ final class CapsuleController {
             musicActiveOnView = false;
             return;
         }
-        if (notificationActive || collapsing) {
+        if (notificationActive || collapsing || noticeShowing
+                || effectiveCallState() != StatusMonitor.CALL_IDLE) {
             return;
         }
         musicActiveOnView = false;
@@ -519,7 +826,9 @@ final class CapsuleController {
             main.removeCallbacks(pauseHide);
             main.removeCallbacks(musicLostHide);
             MusicState visibleMusic = effectiveMusic();
-            if (!notificationActive && !collapsing && visibleMusic != null && visibleMusic.playing) {
+            if (!notificationActive && !collapsing && !noticeShowing
+                    && effectiveCallState() == StatusMonitor.CALL_IDLE
+                    && visibleMusic != null && visibleMusic.playing) {
                 showMusicOnView(visibleMusic);
             }
             updateSpectrumState();
@@ -532,7 +841,8 @@ final class CapsuleController {
         }
 
         main.removeCallbacks(pauseHide);
-        if (notificationActive || collapsing) {
+        if (notificationActive || collapsing || noticeShowing
+                || effectiveCallState() != StatusMonitor.CALL_IDLE) {
             updateSpectrumState();
             return;
         }
@@ -554,7 +864,8 @@ final class CapsuleController {
     }
 
     private void onPauseTimeout() {
-        if (notificationActive || collapsing || demoMusic != null) {
+        if (notificationActive || collapsing || noticeShowing || demoMusic != null
+                || effectiveCallState() != StatusMonitor.CALL_IDLE) {
             return;
         }
         if (realMusic != null && !realMusic.playing) {
@@ -573,7 +884,8 @@ final class CapsuleController {
         if (!viewAttached) {
             return;
         }
-        if (notificationActive || collapsing) {
+        if (notificationActive || collapsing || noticeShowing
+                || effectiveCallState() != StatusMonitor.CALL_IDLE) {
             updateSpectrumState();
             return;
         }
@@ -596,6 +908,10 @@ final class CapsuleController {
         main.removeCallbacks(pauseHide);
         main.removeCallbacks(musicLostHide);
         main.removeCallbacks(demoEnd);
+        main.removeCallbacks(demoCallTimeout);
+        clearNoticeState();
+        demoCallStartMs = 0L;
+        callDismissed = false;
         queue.clear();
         notificationActive = false;
         collapsing = false;
@@ -614,13 +930,9 @@ final class CapsuleController {
         if (!viewAttached || !canDisplayNow()) {
             return;
         }
-        MusicState effective = effectiveMusic();
-        if (effective != null && effective.playing && !notificationActive && !collapsing) {
-            main.removeCallbacks(pauseHide);
-            main.removeCallbacks(musicLostHide);
-            showMusicOnView(effective);
-            updateSpectrumState();
-        }
+        maybeAnnounceCharging();
+        pump();
+        updateSpectrumState();
     }
 
     // ---------------------------------------------------------------------------------------------
@@ -707,12 +1019,8 @@ final class CapsuleController {
             hostWindowManager = windowManager;
             hostType = type;
             refreshGeometry();
-            MusicState effective = effectiveMusic();
-            if (effective != null && effective.playing) {
-                main.removeCallbacks(pauseHide);
-                main.removeCallbacks(musicLostHide);
-                showMusicOnView(effective);
-            }
+            maybeAnnounceCharging();
+            pump();
             updateSpectrumState();
         } catch (Exception error) {
             viewAttached = false;
@@ -726,6 +1034,10 @@ final class CapsuleController {
         main.removeCallbacks(pauseHide);
         main.removeCallbacks(musicLostHide);
         main.removeCallbacks(demoEnd);
+        main.removeCallbacks(demoCallTimeout);
+        clearNoticeState();
+        demoCallStartMs = 0L;
+        callDismissed = false;
         queue.clear();
         notificationActive = false;
         collapsing = false;
@@ -755,6 +1067,10 @@ final class CapsuleController {
         main.removeCallbacks(pauseHide);
         main.removeCallbacks(musicLostHide);
         main.removeCallbacks(demoEnd);
+        main.removeCallbacks(demoCallTimeout);
+        clearNoticeState();
+        demoCallStartMs = 0L;
+        callDismissed = false;
         queue.clear();
         notificationActive = false;
         collapsing = false;
@@ -818,7 +1134,8 @@ final class CapsuleController {
         int belowTop = Math.max(Math.round(centerY + cutoutH / 2f),
                 Math.max(statusBar, Math.round(dp(32f)))) + Math.round(dp(4f));
 
-        view.setGeometry(width, height, centerX, centerY, cutoutH, cutoutW, belowTop);
+        view.setGeometry(width, height, centerX, centerY, cutoutH, cutoutW, belowTop,
+                hostType == HOST_OVERLAY);
         updateSwipeStrip();
     }
 
@@ -834,6 +1151,10 @@ final class CapsuleController {
         main.removeCallbacks(pauseHide);
         main.removeCallbacks(musicLostHide);
         main.removeCallbacks(demoEnd);
+        if (effectiveCallState() != StatusMonitor.CALL_IDLE) {
+            callDismissed = true;
+        }
+        clearNoticeState();
         queue.clear();
         notificationActive = false;
         activeNotification = null;

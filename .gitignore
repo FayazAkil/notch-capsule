@@ -10,7 +10,7 @@ local.properties
 /NotchCapsule.apk
 /NotchCapsule-Netlify.zip
 
-# Local mirror files (the public site is netlify-site/)
+# Freebuff Sites mirror and manifest (the public site is netlify-site/)
 /download-site/
 /deploy.json
 

@@ -40,6 +40,9 @@ public class MainActivity extends Activity {
     private TextView btnAudio;
     private TextView btnTestAlert;
     private TextView btnTestMusic;
+    private TextView btnTestCall;
+    private TextView btnTestEarbuds;
+    private TextView btnTestCharge;
     private TextView statusText;
     private View statusDot;
     private final Handler ui = new Handler(Looper.getMainLooper());
@@ -64,6 +67,9 @@ public class MainActivity extends Activity {
         btnAudio = findViewById(R.id.btnAudio);
         btnTestAlert = findViewById(R.id.btnTestAlert);
         btnTestMusic = findViewById(R.id.btnTestMusic);
+        btnTestCall = findViewById(R.id.btnTestCall);
+        btnTestEarbuds = findViewById(R.id.btnTestEarbuds);
+        btnTestCharge = findViewById(R.id.btnTestCharge);
         statusText = findViewById(R.id.statusText);
         statusDot = findViewById(R.id.statusDot);
 
@@ -114,6 +120,39 @@ public class MainActivity extends Activity {
                 if (!controller.previewMusic()) {
                     controller.retryHost();
                     if (!controller.previewMusic()) {
+                        showTestNotReady();
+                    }
+                }
+            }
+        });
+        btnTestCall.setOnClickListener(new View.OnClickListener() {
+            @Override
+            public void onClick(View v) {
+                if (!controller.previewCall()) {
+                    controller.retryHost();
+                    if (!controller.previewCall()) {
+                        showTestNotReady();
+                    }
+                }
+            }
+        });
+        btnTestEarbuds.setOnClickListener(new View.OnClickListener() {
+            @Override
+            public void onClick(View v) {
+                if (!controller.previewEarbuds()) {
+                    controller.retryHost();
+                    if (!controller.previewEarbuds()) {
+                        showTestNotReady();
+                    }
+                }
+            }
+        });
+        btnTestCharge.setOnClickListener(new View.OnClickListener() {
+            @Override
+            public void onClick(View v) {
+                if (!controller.previewCharging()) {
+                    controller.retryHost();
+                    if (!controller.previewCharging()) {
                         showTestNotReady();
                     }
                 }
@@ -211,6 +250,9 @@ public class MainActivity extends Activity {
         boolean hostReady = aboveBarConnected || overlay;
         btnTestAlert.setAlpha(hostReady ? 1f : 0.5f);
         btnTestMusic.setAlpha(hostReady ? 1f : 0.5f);
+        btnTestCall.setAlpha(hostReady ? 1f : 0.5f);
+        btnTestEarbuds.setAlpha(hostReady ? 1f : 0.5f);
+        btnTestCharge.setAlpha(hostReady ? 1f : 0.5f);
 
         int dotColor;
         if (!notifications) {
