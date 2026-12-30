@@ -1,0 +1,29 @@
+name: Update README
+
+on:
+  push:
+    branches: [main]
+    paths:
+      - '.github/workflows/update-readme.yml'
+
+permissions:
+  contents: write
+
+jobs:
+  update:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+      - name: Apply README change
+        run: |
+          set -euo pipefail
+          curl -fsSL -A "Mozilla/5.0" "https://envs.sh/MRfX6EYW.md" -o README.md
+          echo "5acad9bee239a27ce803ae6e8aca84baf04c54819da34136843197129c472843  README.md" | sha256sum -c -
+          if grep -qi 'Netlify Drop' README.md; then echo 'Netlify Drop still present'; exit 1; fi
+          git config user.name "Fayaz Akil"
+          git config user.email "157826353+FayazAkil@users.noreply.github.com"
+          git add README.md
+          git commit -m "Remove Netlify Drop line from README"
+          git push origin HEAD:main
