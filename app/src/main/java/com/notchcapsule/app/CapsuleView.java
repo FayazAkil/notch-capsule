@@ -74,6 +74,7 @@ final class CapsuleView extends View implements Choreographer.FrameCallback {
     private float compactW;
     private float compactH;
     private float anchorTop;
+    private float contentTop;
     private float notifW;
     private float notifH;
     private float musicW;
@@ -202,16 +203,16 @@ final class CapsuleView extends View implements Choreographer.FrameCallback {
 
         appPaint.setTextSize(scaledDensity * 8.2f);
         appPaint.setTypeface(Typeface.create("sans-serif-medium", Typeface.NORMAL));
-        titlePaint.setTextSize(scaledDensity * 12.0f);
+        titlePaint.setTextSize(scaledDensity * 15.2f);
         titlePaint.setTypeface(Typeface.create("sans-serif-medium", Typeface.NORMAL));
-        bodyTextPaint.setTextSize(scaledDensity * 10.2f);
+        bodyTextPaint.setTextSize(scaledDensity * 12.8f);
         bodyTextPaint.setTypeface(Typeface.create("sans-serif", Typeface.NORMAL));
         notePaint.setTextSize(scaledDensity * 15.0f);
         notePaint.setTypeface(Typeface.create("sans-serif-medium", Typeface.NORMAL));
         notePaint.setTextAlign(Paint.Align.CENTER);
         callPaint.setTextSize(scaledDensity * 14.0f);
         callPaint.setTypeface(Typeface.create("sans-serif-medium", Typeface.NORMAL));
-        noticePaint.setTextSize(scaledDensity * 12.2f);
+        noticePaint.setTextSize(scaledDensity * 14.6f);
         noticePaint.setTypeface(Typeface.create("sans-serif-medium", Typeface.NORMAL));
 
         try {
@@ -249,21 +250,29 @@ final class CapsuleView extends View implements Choreographer.FrameCallback {
         anchorTop = belowStatusBar
                 ? Math.max(0f, belowTop)
                 : Math.max(0f, cutoutCenterY - compactH / 2f);
+        // Alerts and notices sit below the cutout, never inside it.
+        float clearTop = belowStatusBar
+                ? Math.max(0f, belowTop)
+                : Math.max(anchorTop + compactH + dp(4f), belowTop);
+        if (clearTop + dp(58f) > screenH) {
+            clearTop = anchorTop;
+        }
+        contentTop = clearTop;
 
         musicW = Math.min(Math.max(compactW, dp(190f)), maxW);
         musicH = dp(42f);
         callW = Math.min(Math.max(compactW, dp(186f)), maxW);
         callH = dp(40f);
-        noticeW = Math.min(Math.max(compactW, dp(180f)), maxW);
-        noticeH = dp(40f);
-        notifW = Math.min(Math.max(compactW, dp(190f)), maxW);
-        notifH = dp(40f);
+        noticeW = Math.min(Math.max(compactW, dp(216f)), maxW);
+        noticeH = dp(48f);
+        notifW = Math.min(Math.max(compactW, dp(284f)), maxW);
+        notifH = dp(58f);
 
         cancelGeo();
         if (!visible || collapsingToCompact || targetMode == MODE_HIDDEN) {
             snapGeometryTo(compactW, compactH, anchorTop);
         } else {
-            snapGeometryTo(targetWidth(targetMode), targetHeight(targetMode), anchorTop);
+            snapGeometryTo(targetWidth(targetMode), targetHeight(targetMode), targetTop(targetMode));
         }
 
         borderValid = false;
@@ -286,7 +295,14 @@ final class CapsuleView extends View implements Choreographer.FrameCallback {
         int width = Math.max(1, Math.round(zoneW));
         int height = Math.max(1, Math.round(zoneH));
         int left = Math.round(centerX - zoneW / 2f);
-        int top = Math.max(0, Math.round(anchorTop + compactH - dp(6f)));
+        float baseTop = anchorTop;
+        float baseH = compactH;
+        if (visible && !collapsingToCompact
+                && (targetMode == MODE_NOTIFICATION || targetMode == MODE_NOTICE)) {
+            baseTop = targetTop(targetMode);
+            baseH = targetHeight(targetMode);
+        }
+        int top = Math.max(0, Math.round(baseTop + baseH - dp(8f)));
         if (left + width > screenW) {
             left = Math.max(0, screenW - width);
         }
@@ -423,7 +439,7 @@ final class CapsuleView extends View implements Choreographer.FrameCallback {
             targetMode = mode;
         }
         fadeTo(mode, wasHidden ? fadeMs : 160L);
-        startGeo(targetWidth(mode), targetHeight(mode), anchorTop, EXPAND_MS, expandInterpolator, null);
+        startGeo(targetWidth(mode), targetHeight(mode), targetTop(mode), EXPAND_MS, expandInterpolator, null);
         invalidate();
     }
 
@@ -580,8 +596,8 @@ final class CapsuleView extends View implements Choreographer.FrameCallback {
 
     private void prepareNotification(CapsuleNotification notification, boolean snapPalette) {
         card = notification;
-        int iconSize = Math.max(1, Math.round(dp(24f)));
-        notifIconRounded = buildRounded(notification.icon, iconSize, dp(8f));
+        int iconSize = Math.max(1, Math.round(dp(38f)));
+        notifIconRounded = buildRounded(notification.icon, iconSize, dp(11f));
         setPaletteTarget(notification.palette, snapPalette);
     }
 
@@ -671,6 +687,13 @@ final class CapsuleView extends View implements Choreographer.FrameCallback {
             default:
                 return compactH;
         }
+    }
+
+    private float targetTop(int mode) {
+        if (mode == MODE_NOTIFICATION || mode == MODE_NOTICE) {
+            return contentTop;
+        }
+        return anchorTop;
     }
 
     private void snapGeometryTo(float w, float h, float top) {
@@ -965,8 +988,8 @@ final class CapsuleView extends View implements Choreographer.FrameCallback {
         float glowAlpha = 0.06f
                 + musicWeight * (0.13f + 0.28f * average * (0.65f + 0.35f * pulse))
                 + callWeight * (0.20f + 0.07f * pulse)
-                + noticeWeight * 0.16f
-                + notif.value * 0.12f;
+                + noticeWeight * 0.09f
+                + notif.value * 0.04f;
         glowAlpha = clamp(glowAlpha * islandAlpha, 0f, 0.9f);
         glowPaint.setColor(glowColor);
         glowPaint.setAlpha((int) (255f * glowAlpha));
@@ -1012,8 +1035,8 @@ final class CapsuleView extends View implements Choreographer.FrameCallback {
         float borderAlpha = 0.07f
                 + musicWeight * (0.46f + 0.10f * pulse)
                 + callWeight * 0.26f
-                + noticeWeight * 0.20f
-                + notif.value * 0.16f;
+                + noticeWeight * 0.10f
+                + notif.value * 0.05f;
         borderPaint.setAlpha((int) (255f * clamp(borderAlpha * islandAlpha, 0f, 1f)));
         canvas.drawRoundRect(left, top, right, bottom, radius, radius, borderPaint);
     }
@@ -1053,29 +1076,29 @@ final class CapsuleView extends View implements Choreographer.FrameCallback {
             return;
         }
         float centerY = top + h / 2f;
-        float iconSize = dp(24f);
-        float iconLeft = left + dp(9f);
+        float iconSize = dp(38f);
+        float iconLeft = left + dp(12f);
         scratchRect.set(iconLeft, centerY - iconSize / 2f,
                 iconLeft + iconSize, centerY + iconSize / 2f);
         drawTile(canvas, scratchRect, notifIconRounded, paletteCur, alpha, false);
 
-        float textX = left + dp(40f);
-        float available = left + w - dp(10f) - textX;
+        float textX = left + dp(61f);
+        float available = left + w - dp(14f) - textX;
         if (available < dp(20f)) {
             return;
         }
 
         boolean hasBody = card.text != null && !card.text.isEmpty();
-        titlePaint.setColor(0xFFF5F7FF);
+        titlePaint.setColor(0xFFF7F8FC);
         titlePaint.setAlpha((int) (255f * alpha));
         CharSequence titleText = TextUtils.ellipsize(card.title, titlePaint, available, TextUtils.TruncateAt.END);
-        drawCentered(canvas, titleText, textX, centerY - (hasBody ? dp(7.2f) : 0f), titlePaint);
+        drawCentered(canvas, titleText, textX, centerY - (hasBody ? dp(10.2f) : 0f), titlePaint);
 
         if (hasBody) {
-            bodyTextPaint.setColor(0xFFC4CCDD);
+            bodyTextPaint.setColor(0xFFC9CFDC);
             bodyTextPaint.setAlpha((int) (255f * alpha));
             CharSequence body = TextUtils.ellipsize(card.text, bodyTextPaint, available, TextUtils.TruncateAt.END);
-            drawCentered(canvas, body, textX, centerY + dp(7.8f), bodyTextPaint);
+            drawCentered(canvas, body, textX, centerY + dp(10.8f), bodyTextPaint);
         }
     }
 
@@ -1198,15 +1221,15 @@ final class CapsuleView extends View implements Choreographer.FrameCallback {
 
     private void drawNotice(Canvas canvas, float left, float top, float w, float h, float alpha) {
         float centerY = top + h / 2f;
-        float iconCx = left + dp(24f);
+        float iconCx = left + dp(27f);
         if (noticeKind == NOTICE_CHARGING) {
-            drawChargingBattery(canvas, iconCx, centerY, dp(20f), alpha);
+            drawChargingBattery(canvas, iconCx, centerY, dp(24f), alpha);
         } else {
-            drawEarbuds(canvas, iconCx, centerY, dp(18f), alpha);
+            drawEarbuds(canvas, iconCx, centerY, dp(22f), alpha);
         }
 
-        float textX = left + dp(43f);
-        float available = left + w - dp(12f) - textX;
+        float textX = left + dp(50f);
+        float available = left + w - dp(14f) - textX;
         if (available < dp(20f)) {
             return;
         }

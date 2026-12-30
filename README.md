@@ -5,12 +5,12 @@
   A tiny Dynamic Island-style pill for alerts, live call minutes, earbud and charging notices, and a neon music visualizer that borrows its colors from album art. Swipe up just under the pill to close it right away.</p>
   <p>
     <a href="https://notchcapsule.netlify.app/"><img src="https://img.shields.io/badge/Website-notchcapsule.netlify.app-7c5cff?style=for-the-badge&amp;logo=netlify&amp;logoColor=white" alt="Website: notchcapsule.netlify.app"></a>
-    <a href="https://github.com/FayazAkil/notch-capsule/releases/tag/v1.4.1"><img src="https://img.shields.io/badge/Download-APK%20%C2%B7%2074%20KB-ff3dbe?style=for-the-badge&amp;logo=android&amp;logoColor=white" alt="Download the 74 KB APK"></a>
+    <a href="https://github.com/FayazAkil/notch-capsule/releases/tag/v1.4.2"><img src="https://img.shields.io/badge/Download-APK%20%C2%B7%2074%20KB-ff3dbe?style=for-the-badge&amp;logo=android&amp;logoColor=white" alt="Download the 74 KB APK"></a>
     <a href="https://github.com/FayazAkil/notch-capsule"><img src="https://img.shields.io/badge/GitHub-Source-0b0e1e?style=for-the-badge&amp;logo=github&amp;logoColor=white" alt="Source code on GitHub"></a>
   </p>
   <p>
     <img src="https://img.shields.io/badge/Android-8.0%2B-3ddc84?logo=android&amp;logoColor=white" alt="Android 8.0 and newer">
-    <img src="https://img.shields.io/badge/version-1.4.1-35f2ff" alt="Version 1.4.1">
+    <img src="https://img.shields.io/badge/version-1.4.2-35f2ff" alt="Version 1.4.2">
     <img src="https://img.shields.io/badge/APK-74%20KB-ff3dbe" alt="APK size: 74 KB">
     <img src="https://img.shields.io/badge/internet%20permission-none-0b0e1e" alt="No internet permission">
     <img src="https://img.shields.io/badge/license-MIT-b8ff3d" alt="MIT license">
@@ -33,23 +33,25 @@
 |---|---|
 | **Website** | [notchcapsule.netlify.app](https://notchcapsule.netlify.app/) |
 | **GitHub** | [FayazAkil/notch-capsule](https://github.com/FayazAkil/notch-capsule) |
-| **Release** | [v1.4.1](https://github.com/FayazAkil/notch-capsule/releases/tag/v1.4.1) |
-| **Direct APK** | [NotchCapsule.apk](https://github.com/FayazAkil/notch-capsule/releases/download/v1.4.1/NotchCapsule.apk) |
-| **Version** | 1.4.1 (code 7) |
+| **Release** | [v1.4.2](https://github.com/FayazAkil/notch-capsule/releases/tag/v1.4.2) |
+| **Direct APK** | [NotchCapsule.apk](https://github.com/FayazAkil/notch-capsule/releases/download/v1.4.2/NotchCapsule.apk) |
+| **Version** | 1.4.2 (code 8) |
 | **APK size** | 75,436 bytes (74 KB) |
-| **SHA-256** | `52bd59dbcb4d7c096e74c2178da4b69eba5d629077fef8f75b358942b834c577` |
+| **SHA-256** | `ac1f47225662c9e7634c7d9eedfd64399584e50420ae80810ae6c6398479649d` |
 | **Package** | `com.notchcapsule.app` |
 
-Notch Capsule is a tiny, root-free Android app for the Samsung Galaxy A17 and other Android 8.0+ phones. It uses Android's own APIs only: no Gradle build, no AndroidX, no third-party libraries, no image assets, and no internet permission. Version 1.4.1 adds no new permissions.
+Notch Capsule is a tiny, root-free Android app for the Samsung Galaxy A17 and other Android 8.0+ phones. It uses Android's own APIs only: no Gradle build, no AndroidX, no third-party libraries, no image assets, and no internet permission. Version 1.4.2 adds no new permissions.
 
 ## Features
 
 ### Compact Dynamic Island pill
-- A small black pill sits at the notch. The empty pill is 126×37 dp; active states are 180–190 dp wide and 40–42 dp high.
+- The idle pill is 126×37 dp at the notch. Call and music stay compact (186×40 dp and 190×42 dp).
+- Alerts use a roomy 284×58 dp pill placed just below the cutout, with a 38 dp app icon, 15.2 sp title and 12.8 sp message. Text never sits behind the camera.
+- Earbud and charging notices use a 216×48 dp pill below the cutout, with a larger icon and 14.6 sp label.
 - **Calls** override everything. An incoming call shows a green phone icon, “Incoming call”, and a moving waveform. Once you answer, a live timer counts the minutes and the waveform keeps moving.
-- **Earbuds and headphones** raise a short “Earbuds connected” or “Headphones connected” notice for about five seconds when an audio headset connects.
-- **Charging** shows a green battery, a bolt and “Charging N%” for about five seconds when you plug in, and hides when you unplug.
-- **Alerts** arrive in the same compact pill: app icon, title and one short line. Each stays for about four seconds; up to six wait in line.
+- **Earbuds and headphones** raise a short “Earbuds connected” or “Headphones connected” notice below the notch for about five seconds when an audio headset connects.
+- **Charging** shows a green battery, a bolt and “Charging N%” below the notch for about five seconds when you plug in, and hides when you unplug.
+- **Alerts** open below the notch in a roomy black pill: large app icon, bold title and readable message. Each stays for about four seconds; up to six wait in line.
 - **Music** keeps the album art and ten neon bars, with colors and glow taken from the cover.
 - Priority is call, alert, notice, then music. Music returns by itself when a call, alert or notice finishes.
 - The call, earbud and charging states use the phone's audio mode, audio device callback and battery broadcast. They need no phone, Bluetooth or battery permission.
@@ -92,7 +94,7 @@ The **Try it** row has five previews: **Test alert**, **Test music**, **Test cal
 | Setup | Compact alert | Live call |
 | :---: | :---: | :---: |
 | <img src="netlify-site/assets/shots/setup.webp" width="210" alt="Setup screen with all four rows on and five test buttons"> | <img src="netlify-site/assets/shots/alert.webp" width="210" alt="Compact Dynamic Island alert pill"> | <img src="netlify-site/assets/shots/call.webp" width="210" alt="Call pill with live timer and waveform"> |
-| **Four switches. Zero root.** | **All alerts. One slim pill.** | **It counts the minutes for you.** |
+| **Four switches. Zero root.** | **All alerts. Big and clear.** | **It counts the minutes for you.** |
 
 | Music | Earbuds | Charging |
 | :---: | :---: | :---: |
@@ -101,7 +103,7 @@ The **Try it** row has five previews: **Test alert**, **Test music**, **Test cal
 
 ## Install
 
-1. Open [the v1.4.1 release](https://github.com/FayazAkil/notch-capsule/releases/tag/v1.4.1) and download **NotchCapsule.apk**, or use the [direct APK link](https://github.com/FayazAkil/notch-capsule/releases/download/v1.4.1/NotchCapsule.apk).
+1. Open [the v1.4.2 release](https://github.com/FayazAkil/notch-capsule/releases/tag/v1.4.2) and download **NotchCapsule.apk**, or use the [direct APK link](https://github.com/FayazAkil/notch-capsule/releases/download/v1.4.2/NotchCapsule.apk).
 2. Open the downloaded `NotchCapsule.apk`. If Android asks, allow **Install unknown apps** for your browser or Files app.
 3. Open **Notch Capsule** and turn on the setup rows in order:
 
@@ -129,7 +131,7 @@ The **Try it** row has five previews: **Test alert**, **Test music**, **Test cal
 | `CapsuleAccessibilityService` | Hosts the overlay above the status bar and the camera cutout. |
 | `CapsuleForegroundService` | Keeps the app process alive with a low-priority notification while music plays. |
 | `CapsuleController` | Owns state: alerts, calls, notices, music priority, timers, swipe dismissal, charging state, previews, and host fallback. |
-| `CapsuleView` | Draws the compact pill, call timer and waveform, notices, compact alert pill, album art, neon bars, and animations on one custom `View`. |
+| `CapsuleView` | Draws the island pill, call timer and waveform, large notices, roomy alert pill below the notch, album art, neon bars, and animations on one custom `View`. |
 | `CapsuleSwipeView` | Invisible touch strip that catches swipe-up gestures only while the pill is visible. |
 | `AudioSpectrumSource` | Optional system output-level meter using `Visualizer(0)`, with a fallback animator. |
 | `ArtworkPalette` | Builds the music palette from album art colors. |
@@ -153,7 +155,7 @@ netlify-site/                    Static landing page for notchcapsule.netlify.ap
   NotchCapsule.apk               APK served by the download button
   _headers                       CSP, security and download headers
 netlify.toml                     Netlify publish folder: netlify-site
-screenshots/                     Raw phone screenshots for v1.4.1
+screenshots/                     Raw phone screenshots for v1.4.2
 README.md
 LICENSE
 ```
@@ -172,7 +174,7 @@ export JAVA_HOME=/path/to/jdk-17
 ./build-apk.sh
 ```
 
-The script calls `aapt2`, `javac`, `d8`, `zipalign`, and `apksigner` directly. It needs no Gradle download. The APK is written to `dist/NotchCapsule-v1.4.1.apk`.
+The script calls `aapt2`, `javac`, `d8`, `zipalign`, and `apksigner` directly. It needs no Gradle download. The APK is written to `dist/NotchCapsule-v1.4.2.apk`.
 
 The build is debug-signed for sideloading. The signing key is generated once at `.build-key/debug.keystore` and is not tracked in Git. Keep the same key to install updates over older versions.
 
